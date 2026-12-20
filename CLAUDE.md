@@ -17,6 +17,7 @@ This file is **working agreements** — rules that fire every prompt. The full s
 | Error handling matrix | §15 |
 | Required test coverage | §16.1 |
 | Test execution contract | §16.2 |
+| Test is the spec for the change | §16.3 |
 | Acceptance criteria | §17 |
 
 ## Installs
@@ -31,6 +32,8 @@ When PRD spec and existing code disagree on a name (helper, table, field, symbol
 <!-- Testing philosophy: real Tavily, real Airtable, no mocks. Failing test first, green before moving on. -->
 
 Write the failing test first, implement to green, refactor. Tests hit real Tavily, real Airtable MCP, real `preferences.md` — no mocks. Run `/tdd` after every meaningful change: green → suggest a commit, red → fix before moving on. The full test contract (skip visibility, missing-env handling, cleanup, "test is the spec") lives in PRD §16.
+
+When a test fails, fix the code, not the test: the test that goes from red to green is the spec for the change (PRD §16.3). If an assertion is actually wrong, stop and tell me. Edit it on purpose in a separate change, never just to turn `/tdd` green.
 
 Before claiming a TDD cycle green, re-read the PRD sections that govern the files you touched (jump table above). Drift that survives `/tdd` is drift that survives forever.
 
