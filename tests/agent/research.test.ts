@@ -1,5 +1,5 @@
-// Spec: PRD §16.1 "Company research — researchCompany", bullets tagged (researchCompany seed) only.
-// Later-stage bullets — (search wiring), (structurer + persistence) — are intentionally absent.
+// Spec: PRD §16.1 "Company research — researchCompany", bullets tagged (researchCompany seed)
+// and (search wiring). (structurer + persistence) bullets are intentionally absent.
 // Runner contract: PRD §16.2. Real Anthropic API, no mocks.
 import { describe, expect, it } from 'vitest';
 import { researchCompany } from '../../src/agent/research.ts';
@@ -19,5 +19,26 @@ describe.skipIf(!process.env.ANTHROPIC_API_KEY)('researchCompany — real API (s
     const { text } = await researchCompany('Stripe');
     expect(typeof text).toBe('string');
     expect(text.trim().length).toBeGreaterThan(0);
+  });
+});
+
+// Bullet: "The (search wiring) suite additionally skips when TAVILY_API_KEY is unset
+// (the agent now invokes searchWeb, which hits Tavily)."
+const HAS_SEARCH_WIRING_ENV = !!process.env.ANTHROPIC_API_KEY && !!process.env.TAVILY_API_KEY;
+for (const name of ['ANTHROPIC_API_KEY', 'TAVILY_API_KEY'] as const) {
+  if (!process.env[name]) {
+    console.warn(`[skip] ${name} unset — researchCompany (search wiring) suite skipped`);
+  }
+}
+
+describe.skipIf(!HAS_SEARCH_WIRING_ENV)('researchCompany — real API (search wiring)', () => {
+  // Bullet: "During a researchCompany run, the agent invokes searchWeb at least once
+  // (verified via steps.length > 1 and tool-call inspection)." Spec test per PRD §16.3.
+  // Return shape per PRD §12.3: (search wiring) widens researchCompany to expose `.steps`.
+  it('invokes searchWeb at least once during a run', async () => {
+    const { steps } = await researchCompany('Stripe');
+    expect(steps.length).toBeGreaterThan(1);
+    const toolNames = steps.flatMap((step) => step.toolCalls.map((call) => call.toolName));
+    expect(toolNames).toContain('searchWeb');
   });
 });
