@@ -14,8 +14,10 @@ describe.skipIf(!process.env.ANTHROPIC_API_KEY)('researchCompany — real API (s
   // Bullet: "researchCompany(companyName) is callable and returns a non-empty response
   // when given a company name."
   it('returns a non-empty response when given a company name', async () => {
-    const response = await researchCompany('Stripe');
-    expect(typeof response).toBe('string');
-    expect(response.trim().length).toBeGreaterThan(0);
+    // Rewired (not dropped) per PRD §12.3: (search wiring) widens the return to expose `.steps`,
+    // so the non-empty response now lives on `.text`.
+    const { text } = await researchCompany('Stripe');
+    expect(typeof text).toBe('string');
+    expect(text.trim().length).toBeGreaterThan(0);
   });
 });
