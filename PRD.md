@@ -825,6 +825,7 @@ Bullets are tagged by the build stage that introduces them. A bullet is *only* s
 - After `addPreference` with text containing a paraphrase-resistant token (specific numerals or proper nouns — e.g. *"For shipping companies, lead with multilingual deflection across Cantonese and Bahasa"*), running `researchCompany` on a logistics company (e.g. UPS, FedEx, DHL) produces a `suggestedAngle` whose text contains that token. **Do not** match on generic value-prop words like `'multilingual'` or `'localized'` — the LLM can produce those independently of the preference, which would satisfy the assertion without proving the preference was applied. **(structurer + persistence)**
 - A `researchCompany` run with no matching preferences does not invent one — the suggested angle is shaped only by the prospect data, not by hallucinated rules. **(structurer + persistence)**
 - A user message containing stateful feedback ("for shipping companies, lead with X") triggers an `addPreference` tool call within the same `researchCompany` run; the new preference is observable in `preferences.md` after the run completes. **(preferences wiring)**
+- A user message asking to remove a preference ("forget the Cantonese rule") triggers a `removePreference` tool call within the same `researchCompany` run; the matching bullet is gone from `preferences.md` after the run completes. Seed the bullet with paraphrase-resistant tokens (proper nouns) and assert on their absence. **(preferences wiring)**
 
 #### Outreach drafting — `draftOutreach`
 

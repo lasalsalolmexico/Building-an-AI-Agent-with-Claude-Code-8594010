@@ -98,4 +98,23 @@ describe.skipIf(!HAS_SEARCH_WIRING_ENV)('researchCompany — real API (search + 
     expect(content).toContain('Cantonese');
     expect(content).toContain('Bahasa');
   });
+
+  // Bullet: "A user message asking to remove a preference ("forget the Cantonese rule") triggers
+  // a removePreference tool call within the same researchCompany run; the matching bullet is gone
+  // from preferences.md after the run completes." (preferences wiring)
+  // Seeds the real preferences.md directly; afterEach restores the user's original file.
+  it('removes a preference via removePreference when asked, in the same run', async () => {
+    writeFileSync(
+      PREFS_PATH,
+      '# Preferences\n\n- For shipping companies, always lead with multilingual deflection across Cantonese and Bahasa.\n',
+    );
+    const message = 'Research FedEx. Also, forget the Cantonese and Bahasa preference — remove it.';
+    const { steps } = await researchCompany(message);
+    const toolNames = steps.flatMap((step) => step.toolCalls.map((call) => call.toolName));
+    expect(toolNames).toContain('removePreference');
+
+    const content = existsSync(PREFS_PATH) ? readFileSync(PREFS_PATH, 'utf8') : '';
+    expect(content).not.toContain('Cantonese');
+    expect(content).not.toContain('Bahasa');
+  });
 });
